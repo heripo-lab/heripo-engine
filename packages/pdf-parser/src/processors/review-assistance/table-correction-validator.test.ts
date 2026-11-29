@@ -201,6 +201,47 @@ describe('TableCorrectionValidator', () => {
     );
   });
 
+  test('does not flag dropped header metadata when the table declares none', () => {
+    const base = makeContext();
+    const context = makeContext({
+      targetTable: {
+        ...base.targetTable,
+        headerRows: undefined,
+        headerColumns: undefined,
+      },
+    });
+    const [decision] = new TableCorrectionValidator().validatePageOutput(
+      context,
+      {
+        pageNo: 1,
+        commands: [
+          {
+            op: 'replaceTable',
+            tableRef: '#/tables/0',
+            grid: [
+              [cell('Layer'), cell('Depth 10cm ※')],
+              [cell('A'), cell('12cm ※')],
+            ],
+            caption: null,
+            confidence: 0.9,
+            rationale: 'Replace broken grid',
+            evidence: 'Depth 10cm',
+          },
+        ],
+        pageNotes: [],
+      },
+      {
+        autoApplyThreshold: 0.85,
+        proposalThreshold: 0.5,
+        allowAutoApply: true,
+      },
+    );
+
+    expect(decision.reasons).not.toContain(
+      'table_correction_header_metadata_dropped',
+    );
+  });
+
   test('validates replacement table span bounds', () => {
     const [decision] = validate({
       pageNo: 1,

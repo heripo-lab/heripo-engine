@@ -184,7 +184,7 @@ git push origin main
 - Location: `.github/workflows/ci.yml`
 - Triggers: Pull Request, manual
 - Steps: Format check → Lint → Build → Typecheck → Test (coverage)
-- Node version: latest 24.x, pnpm version: 12.14.0 (declared in `package.json`)
+- Node version: latest 24.x, pnpm version: 12.23.0 (declared in `package.json`)
 
 ## Issues / Questions
 

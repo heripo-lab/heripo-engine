@@ -4,25 +4,23 @@ packages:
   - 'tools/*'
 
 catalog:
-  '@ai-sdk/anthropic': ^4.0.107
-  '@ai-sdk/google': ^4.0.124
-  '@ai-sdk/openai': ^4.0.122
-  '@ai-sdk/openai-compatible': ^3.0.94
-  '@ai-sdk/togetherai': ^3.0.96
-  '@anthropic-ai/sdk': ^1.12.0
-  '@oxc-node/core': ^1.0.2
-  '@vitest/coverage-v8': ^5.1.1
-  '@vitest/expect': ^5.1.1
-  'ai': ^7.0.179
+  '@ai-sdk/anthropic': ^4.0.111
+  '@ai-sdk/google': ^4.0.128
+  '@ai-sdk/openai': ^4.0.125
+  '@ai-sdk/openai-compatible': ^3.0.96
+  '@ai-sdk/togetherai': ^3.0.98
+  '@anthropic-ai/sdk': ^1.14.0
+  '@oxc-node/core': ^1.0.3
+  '@vitest/coverage-v8': ^5.1.2
+  '@vitest/expect': ^5.1.2
+  'ai': ^7.0.184
   'ai-sdk-ollama': ^4.6.3
   'es-toolkit': ^1.53.2
   'tsdown': 0.23.7
-  'vitest': ^5.1.1
+  'vitest': ^5.1.2
   'zod': ^4.6.7
 
 overrides:
-  # Preserve the coverage mapper used by the existing 100% coverage baseline.
-  ast-v8-to-istanbul: 1.0.6
   minimatch: '^11.0.1'
   'glob@>=9.0.0 <=14.0.1': '^14.0.2'
   'picomatch@>=4.0.0 <4.0.4': '>=4.0.4'
@@ -43,3 +41,9 @@ minimumReleaseAgeExclude:
   - solid-js@1.9.18
   - brace-expansion@5.0.12
   - sharp@0.35.0
+
+permissions:
+  ai:
+    skills: true
+  tsdown:
+    skills: true
