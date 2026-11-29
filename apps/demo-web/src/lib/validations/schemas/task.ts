@@ -17,7 +17,7 @@ const llmModelIds = LLM_MODELS.map((m) => m.id);
  * LLM model ID validator
  */
 const llmModelSchema = z.string().refine((val) => llmModelIds.includes(val), {
-  message: 'Invalid LLM model ID',
+  error: 'Invalid LLM model ID',
 });
 
 const correctionTaskModelSchema = z
@@ -128,7 +128,7 @@ export const pdfFileMetadataSchema = z.object({
     error: 'Only PDF files are supported',
   }),
   size: z.number().max(MAX_FILE_SIZE, {
-    message: 'File size exceeds 2GB limit',
+    error: 'File size exceeds 2GB limit',
   }),
 });
 
