@@ -21,8 +21,6 @@ catalog:
   'zod': ^4.6.7
 
 overrides:
-  # Preserve the coverage mapper used by the existing 100% coverage baseline.
-  ast-v8-to-istanbul: 1.0.6
   minimatch: '^11.0.1'
   'glob@>=9.0.0 <=14.0.1': '^14.0.2'
   'picomatch@>=4.0.0 <4.0.4': '>=4.0.4'

@@ -54,12 +54,12 @@ function expandNumbers(list: string): string[] {
   const numbers: string[] = [];
   for (let i = 0; i < tokens.length; i += 2) {
     const current = tokens[i];
-    const previous = numbers.at(-1);
+    const previous = numbers.at(-1) ?? '';
     const isRange = tokens[i - 1] === '~' || tokens[i - 1] === '∼';
     if (
       isRange &&
       /^\d+$/.test(current) &&
-      /^\d+$/.test(previous ?? '') &&
+      /^\d+$/.test(previous) &&
       Number(current) > Number(previous) &&
       Number(current) - Number(previous) <= MAX_RANGE_SPAN
     )
