@@ -56,6 +56,7 @@
     "pdf-parser:test:coverage": "pnpm --filter pdf-parser test:coverage",
     "document-processor:test:coverage": "pnpm --filter document-processor test:coverage",
     "test:ci": "turbo test:ci",
+    "smoke:packages": "node scripts/smoke-packages.mjs",
     "release": "node scripts/release-packages.mjs none",
     "release:patch": "node scripts/release-packages.mjs patch",
     "release:minor": "node scripts/release-packages.mjs minor",

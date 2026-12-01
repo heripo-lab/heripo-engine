@@ -46,3 +46,9 @@ jobs:
 
       - name: Test (with coverage)
         run: pnpm test:ci
+
+      # Workspace tests resolve through the workspace, where root overrides and
+      # patched dependencies apply. This installs the packed tarballs outside
+      # the workspace and checks what a consumer actually gets.
+      - name: Packaging smoke test
+        run: pnpm smoke:packages
