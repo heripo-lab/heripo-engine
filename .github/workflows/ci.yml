@@ -47,8 +47,39 @@ jobs:
       - name: Test (with coverage)
         run: pnpm test:ci
 
-      # Workspace tests resolve through the workspace, where root overrides and
-      # patched dependencies apply. This installs the packed tarballs outside
-      # the workspace and checks what a consumer actually gets.
+  # Workspace tests resolve through the workspace, where the root overrides and
+  # patched dependencies apply, so they cannot see what a consumer installs.
+  # This packs the published packages and installs the tarballs outside the
+  # workspace instead.
+  #
+  # macOS, not Ubuntu: `@heripo/pdf-parser` declares `os: ["darwin"]`, so `npm
+  # install` fails with EBADPLATFORM anywhere else. Only `--force` bypasses
+  # that check (`--os=darwin` does not: it selects optional dependencies and
+  # leaves the root check alone), and forcing the install would mean testing a
+  # path no real consumer takes.
+  packaging-smoke:
+    name: Packaging smoke test
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build packages
+        run: pnpm build:packages
+
       - name: Packaging smoke test
         run: pnpm smoke:packages

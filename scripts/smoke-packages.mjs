@@ -32,7 +32,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -216,31 +216,36 @@ try {
       pass(`none of ${target.forbidden.join(', ')} is installed`);
     }
 
-    const entry = join(
-      consumerDir,
-      'node_modules',
-      ...target.name.split('/'),
-      'dist',
-      'index.js',
+    // By package name, in the consumer's own process: importing `dist/index.js`
+    // by path would still pass with a broken `exports` map, which is the one
+    // thing standing between a consumer and the build output.
+    const probe = run(
+      process.execPath,
+      [
+        '--input-type=module',
+        '-e',
+        `const m = await import(${JSON.stringify(target.name)});\n` +
+          'process.stdout.write(JSON.stringify(Object.keys(m).sort()));',
+      ],
+      { cwd: consumerDir },
     );
-    let loaded;
-    try {
-      loaded = await import(pathToFileURL(entry).href);
-      pass('entry point loads');
-    } catch (error) {
-      fail(`entry point failed to load: ${error.message}`);
-    }
 
-    if (loaded) {
-      const actual = Object.keys(loaded).sort();
-      const absent = target.exports.filter((name) => !actual.includes(name));
-      if (absent.length > 0) {
-        fail(
-          `missing exports: ${absent.join(', ')} (found ${actual.join(', ')})`,
-        );
-      } else {
-        pass(`exports present: ${target.exports.join(', ')}`);
-      }
+    if (probe.status !== 0) {
+      fail(
+        `importing '${target.name}' failed: ${(probe.stderr || '').trim().split('\n')[0]}`,
+      );
+      continue;
+    }
+    pass(`imports by package name through its exports map`);
+
+    const actual = JSON.parse(probe.stdout);
+    const absent = target.exports.filter((name) => !actual.includes(name));
+    if (absent.length > 0) {
+      fail(
+        `missing exports: ${absent.join(', ')} (found ${actual.join(', ')})`,
+      );
+    } else {
+      pass(`exports present: ${target.exports.join(', ')}`);
     }
   }
 
