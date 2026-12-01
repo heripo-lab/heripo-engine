@@ -57,18 +57,18 @@ flowchart TB
 
 노란 단계는 호출자의 모델을 부르고, 파란 단계는 결정론적이며 모델을 부르지 않습니다. `buildArchaeologyLedger`만 두 번 실행합니다. 1차 조립이 코드가 정하지 못한 부모 질문을 드러내고, 최종 조립이 그 판단 결과를 다시 받아들입니다.
 
-| 단계             | 진입 함수                                                                      | 모델 호출         | 결과                            | 사람이 주입할 수 있는 것                             |
-| ---------------- | ------------------------------------------------------------------------------ | ----------------- | ------------------------------- | ---------------------------------------------------- |
-| 자원 색인        | `buildDocumentResourceIndex`, `queryDocumentResources`                         | 없음              | 출처 조회 색인                  | —                                                    |
-| 보고서 프로필    | `collectReportSignals`, `prepareReportProfile`, `routeReport`                  | 분류 1회          | `report-profile.v1`             | 사람이 확정한 `ReportProfile`                        |
-| 범위 보완        | `completeReportScope`                                                          | 없음              | `report-scope-completion.v2`    | `scopeChapterIds`                                    |
-| 후보 탐색        | `prepareCandidateDiscovery`, `discoverCandidateUnit`                           | 묶음당 1~2회      | 후보 풀                         | 검토한 묶음(`prepareCandidateDiscoveryRetry`)        |
-| 중복 검토        | `deduplicateCandidateBlocks`, `assembleCandidateDeduplication`                 | 불확실 블록당 1회 | `ledger-candidate-groups.v1`    | — (불확실한 동일성은 검수 항목)                      |
-| 원문 배정        | `prepareContentAttachment`, `attachContentThinUnit`                            | 묶음당 2~4회      | `ledger-content-attachments.v2` | 얇은 배정 규칙(`resolveContentAttachmentThinPolicy`) |
-| 부모와 장소 이름 | `collectRelationSignals`, `resolveRelationParents`, `judgeRelationParentBatch` | 묶음당 3회        | `relation-parents.v2`           | 장소 약칭 표(`place-aliases.v1`)                     |
-| 매체·속성·관계   | `applyLedgerMedia`, `applyLedgerAttributes`, `applyLedgerLinks`                | 없음              | 원장의 각 부분                  | —                                                    |
-| 검증             | `validateArchaeologyLedger`, `applyLedgerValidation`                           | 없음              | `ledger-validation.v1`          | —                                                    |
-| 조립             | `buildArchaeologyLedger`                                                       | 없음              | `archaeology-ledger.v1`         | 저장한 판단·약칭 표·탐색 범위                        |
+| 단계             | 진입 함수                                                                                             | 모델 호출                             | 결과                                      | 사람이 주입할 수 있는 것                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------- | ---------------------------------------------------- |
+| 자원 색인        | `buildDocumentResourceIndex`, `queryDocumentResources`                                                | 없음                                  | 출처 조회 색인                            | —                                                    |
+| 보고서 프로필    | `collectReportSignals`, `prepareReportProfile`, `routeReport`                                         | 분류 1회                              | `report-profile.v1`                       | 사람이 확정한 `ReportProfile`                        |
+| 범위 보완        | `completeReportScope`                                                                                 | 없음                                  | `report-scope-completion.v2`              | `scopeChapterIds`                                    |
+| 후보 탐색        | `prepareCandidateDiscovery`, `discoverCandidateUnit`                                                  | 묶음당 1~2회                          | 후보 풀                                   | 검토한 묶음(`prepareCandidateDiscoveryRetry`)        |
+| 중복 검토        | `deduplicateCandidateBlocks`, `assembleCandidateDeduplication`                                        | 불확실 블록당 1회                     | `ledger-candidate-groups.v1`              | — (불확실한 동일성은 검수 항목)                      |
+| 원문 배정        | `prepareContentAttachment`, `attachContentThinUnit`                                                   | 묶음당 2~4회                          | `ledger-content-attachments.v2`           | 얇은 배정 규칙(`resolveContentAttachmentThinPolicy`) |
+| 부모와 장소 이름 | `collectRelationSignals`, `resolveRelationParents`, `judgeRelationParentBatch`, `proposePlaceAliases` | 묶음당 3회, 약칭 제안을 쓰면 2회 추가 | `relation-parents.v2`, `place-aliases.v1` | 장소 약칭 표(`place-aliases.v1`)                     |
+| 매체·속성·관계   | `applyLedgerMedia`, `applyLedgerAttributes`, `applyLedgerLinks`                                       | 없음                                  | 원장의 각 부분                            | —                                                    |
+| 검증             | `validateArchaeologyLedger`, `applyLedgerValidation`                                                  | 없음                                  | `ledger-validation.v1`                    | —                                                    |
+| 조립             | `buildArchaeologyLedger`                                                                              | 없음                                  | `archaeology-ledger.v1`                   | 저장한 판단·약칭 표·탐색 범위                        |
 
 모델 응답은 코드가 검사하되 고치지 않습니다. 한 단계가 여러 번 실행될 때는 실행 결과가 일치할 때만 결정을 받아들입니다.
 
@@ -276,28 +276,28 @@ const page = queryDocumentResources(index, { pdfPageNo: 122 });
 const source = queryDocumentResources(index, { sourceRef: '#/texts/5616' });
 ```
 
-원문과 직접 장 소속을 그대로 보존하며, 소속 없는 매체와 복수 소속도 유지합니다. 캡션 참조는 해당 이미지·표로 조회됩니다. 셀은 부모 표의 참조와 실제 grid 배열의 0부터 시작하는 좌표를 사용하며 병합 생략 칸을 복원하지 않습니다. ID·출처·페이지 매핑이 없으면 없는 상태를 유지하고, 목록은 PDF 읽기 순서를 복원한 결과가 아닌 입력 저장 순서입니다. `key`는 해당 입력 스냅샷 내부 위치를 가리키는 JSON pointer이며 버전 간 원장 ID가 아니므로, 색인을 내보낼 때 입력 파일 해시를 함께 보관하세요.
+원문과 직접 장 소속을 그대로 보존하며, 소속 없는 매체와 복수 소속도 유지합니다. 캡션 참조는 해당 이미지·표로 조회됩니다. 셀은 부모 표의 참조와 실제 grid 배열의 0부터 시작하는 좌표를 사용하며 병합 생략 칸을 복원하지 않습니다. ID·출처·페이지 매핑이 없으면 없는 상태를 유지하고, 장의 논리 시작 페이지에서 PDF 페이지를 추정하지 않으며, 목록은 PDF 읽기 순서를 복원한 결과가 아닌 입력 저장 순서입니다. `key`는 해당 입력 스냅샷 내부 위치를 가리키는 JSON pointer이며 버전 간 원장 ID가 아니므로, 색인을 내보낼 때 입력 파일 해시를 함께 보관하세요.
 
 S0는 출처 조회 단계입니다. 조사 범위 판정과 고고학 객체 등록은 하지 않습니다.
 
 ## 원장의 구성
 
-`archaeology-ledger.v1`은 엔진이 추출한 것과, 정하지 못해 남긴 것을 나누어 담습니다.
+`buildArchaeologyLedger`는 `ArchaeologyLedgerResult`를 돌려주며, 엔진이 추출한 것과 정하지 못해 남긴 것을 나누어 담습니다. `ledger`는 머리글로 전처리 문서·추출기·지시문 버전, 후보 스냅샷, 적용한 보고서 프로필과 장소 약칭 표, `validationStatus`를 담습니다.
 
-| 부분                                 | 담는 내용                                                                                   |
-| ------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `records`                            | 등록된 객체마다 기록 하나. 종류와 원문 식별자·이름                                          |
-| `records[].content`                  | 바꾸지 않고 잘라 담은 원문 문장·표 구절. 같은 글자는 발췌 하나를 공유                       |
-| `sources`                            | 각 발췌의 위치: 자원 key와 문자 구간, PDF 쪽, 장, 칸, 그리고 배정 근거                      |
-| `parentRecordId`, `parentEvidence`   | 코드나 모델이 정한 부모와 `parentBasis`(`code`·`judgment`·`alias`), 그 근거 원문            |
-| `attributes`                         | 표와 본문에서 쓰인 그대로 가져온 속성과 단위 표기, 위치                                     |
-| `mediaReferences`, `mediaCandidates` | 인용 번호와 캡션으로 이은 도면·사진 참조, 그리고 어느 이미지인지 정할 수 없는 같은 쪽 후보  |
-| `links`                              | 보고서의 표현을 그대로 이름으로 쓴 기록 간 관계(중복·파괴·인접·거리)                        |
-| `layerMentions`                      | 문장에 이름이 나왔지만 어떤 실행도 배정하지 않은 층위. 검수 없이 관계 후보로 남김           |
-| `reviewItems`                        | 사람이 정할 것: `segment`·`identity`·`parent`·`link`·`attribute`·`media`·`profile_decision` |
-| `issues`                             | 조립·매체·속성·관계·검증 단계가 남긴 `{ code, severity, stage, … }` 기록                    |
-| `pending`                            | 아직 실행하지 않은 부분. 소비자가 빈 결과가 아니라 미실행으로 표시할 수 있게 함             |
-| `validationStatus`                   | `applyLedgerValidation`이 `passed`·`warnings`·`failed`를 정할 때까지 `not_run`              |
+| 부분                                         | 담는 내용                                                                                   |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `records`                                    | 등록된 객체마다 기록 하나. 종류와 원문 식별자·이름                                          |
+| `records[].content`                          | 바꾸지 않고 잘라 담은 원문 문장·표 구절. 같은 글자는 발췌 하나를 공유                       |
+| `sources`                                    | 각 발췌의 위치: 자원 key와 문자 구간, PDF 쪽, 장, 칸, 그리고 배정 근거                      |
+| `records[].parentRecordId`, `parentEvidence` | 코드나 모델이 정한 부모와 `parentBasis`(`code`·`judgment`·`alias`), 그 근거 원문            |
+| `attributes`                                 | 표와 본문에서 쓰인 그대로 가져온 속성과 단위 표기, 위치                                     |
+| `mediaReferences`, `mediaCandidates`         | 인용 번호와 캡션으로 이은 도면·사진 참조, 그리고 어느 이미지인지 정할 수 없는 같은 쪽 후보  |
+| `links`                                      | 보고서의 표현을 그대로 이름으로 쓴 기록 간 관계(중복·파괴·인접·거리)                        |
+| `layerMentions`                              | 문장에 이름이 나왔지만 어떤 실행도 배정하지 않은 층위. 검수 없이 관계 후보로 남김           |
+| `reviewItems`                                | 사람이 정할 것: `segment`·`identity`·`parent`·`link`·`attribute`·`media`·`profile_decision` |
+| `issues`                                     | 조립·매체·속성·관계·검증 단계가 남긴 `{ code, severity, stage, … }` 기록                    |
+| `pending`                                    | 아직 실행하지 않은 부분. 소비자가 빈 결과가 아니라 미실행으로 표시할 수 있게 함             |
+| `ledger.validationStatus`                    | `applyLedgerValidation`이 `passed`·`warnings`·`failed`를 정할 때까지 `not_run`              |
 
 `validateArchaeologyLedger`는 조립된 원장을 그 원본 전처리 문서와 대조해 구조·계층·출처·원문 일치를 검사하며, 원장을 바꾸지 않습니다.
 

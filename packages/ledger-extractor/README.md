@@ -57,18 +57,18 @@ flowchart TB
 
 Amber stages call the caller's model; blue stages are deterministic and offline. Only `buildArchaeologyLedger` runs twice: the first build exposes the parent questions code could not decide, and the second build takes the judged answers back in.
 
-| Stage                    | Entry points                                                                   | Model calls         | Output                          | A person can inject                               |
-| ------------------------ | ------------------------------------------------------------------------------ | ------------------- | ------------------------------- | ------------------------------------------------- |
-| Resource index           | `buildDocumentResourceIndex`, `queryDocumentResources`                         | none                | source lookup index             | —                                                 |
-| Report profile           | `collectReportSignals`, `prepareReportProfile`, `routeReport`                  | 1 router call       | `report-profile.v1`             | a confirmed `ReportProfile`                       |
-| Scope completion         | `completeReportScope`                                                          | none                | `report-scope-completion.v2`    | `scopeChapterIds`                                 |
-| Candidate discovery      | `prepareCandidateDiscovery`, `discoverCandidateUnit`                           | 1–2 per unit        | candidate pool                  | reviewed units (`prepareCandidateDiscoveryRetry`) |
-| Duplicate review         | `deduplicateCandidateBlocks`, `assembleCandidateDeduplication`                 | 1 per unclear block | `ledger-candidate-groups.v1`    | — (uncertain identities become review items)      |
-| Content attachment       | `prepareContentAttachment`, `attachContentThinUnit`                            | 2–4 per unit        | `ledger-content-attachments.v2` | thin rules (`resolveContentAttachmentThinPolicy`) |
-| Parents and place names  | `collectRelationSignals`, `resolveRelationParents`, `judgeRelationParentBatch` | 3 per batch         | `relation-parents.v2`           | a place alias table (`place-aliases.v1`)          |
-| Media, attributes, links | `applyLedgerMedia`, `applyLedgerAttributes`, `applyLedgerLinks`                | none                | ledger sections                 | —                                                 |
-| Validation               | `validateArchaeologyLedger`, `applyLedgerValidation`                           | none                | `ledger-validation.v1`          | —                                                 |
-| Build                    | `buildArchaeologyLedger`                                                       | none                | `archaeology-ledger.v1`         | saved judgments, aliases, discovery scope         |
+| Stage                    | Entry points                                                                                          | Model calls                                             | Output                                    | A person can inject                               |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------- |
+| Resource index           | `buildDocumentResourceIndex`, `queryDocumentResources`                                                | none                                                    | source lookup index                       | —                                                 |
+| Report profile           | `collectReportSignals`, `prepareReportProfile`, `routeReport`                                         | 1 router call                                           | `report-profile.v1`                       | a confirmed `ReportProfile`                       |
+| Scope completion         | `completeReportScope`                                                                                 | none                                                    | `report-scope-completion.v2`              | `scopeChapterIds`                                 |
+| Candidate discovery      | `prepareCandidateDiscovery`, `discoverCandidateUnit`                                                  | 1–2 per unit                                            | candidate pool                            | reviewed units (`prepareCandidateDiscoveryRetry`) |
+| Duplicate review         | `deduplicateCandidateBlocks`, `assembleCandidateDeduplication`                                        | 1 per unclear block                                     | `ledger-candidate-groups.v1`              | — (uncertain identities become review items)      |
+| Content attachment       | `prepareContentAttachment`, `attachContentThinUnit`                                                   | 2–4 per unit                                            | `ledger-content-attachments.v2`           | thin rules (`resolveContentAttachmentThinPolicy`) |
+| Parents and place names  | `collectRelationSignals`, `resolveRelationParents`, `judgeRelationParentBatch`, `proposePlaceAliases` | 3 per batch, plus 2 runs for an optional alias proposal | `relation-parents.v2`, `place-aliases.v1` | a place alias table (`place-aliases.v1`)          |
+| Media, attributes, links | `applyLedgerMedia`, `applyLedgerAttributes`, `applyLedgerLinks`                                       | none                                                    | ledger sections                           | —                                                 |
+| Validation               | `validateArchaeologyLedger`, `applyLedgerValidation`                                                  | none                                                    | `ledger-validation.v1`                    | —                                                 |
+| Build                    | `buildArchaeologyLedger`                                                                              | none                                                    | `archaeology-ledger.v1`                   | saved judgments, aliases, discovery scope         |
 
 Model output is inspected by code but never repaired. Where a stage sends several runs, a decision is kept only when the runs agree:
 
@@ -276,13 +276,13 @@ const page = queryDocumentResources(index, { pdfPageNo: 122 });
 const source = queryDocumentResources(index, { sourceRef: '#/texts/5616' });
 ```
 
-The index preserves source strings and direct chapter assignments, including unassigned media and multiple assignments. Caption references resolve to their image or table. Cell references use the parent table reference and zero-based indexes into the actual grid; merged shadows are not expanded. Missing IDs, references and page mappings remain missing, and resources keep storage traversal order rather than a reconstructed PDF reading order. The JSON pointer `key` locates an occurrence in this exact input snapshot; it is not a cross-version ledger ID, so keep the input file hash alongside exported indexes.
+The index preserves source strings and direct chapter assignments, including unassigned media and multiple assignments. Caption references resolve to their image or table. Cell references use the parent table reference and zero-based indexes into the actual grid; merged shadows are not expanded. Missing IDs, references and page mappings remain missing, chapter PDF pages are not inferred from their logical start pages, and resources keep storage traversal order rather than a reconstructed PDF reading order. The JSON pointer `key` locates an occurrence in this exact input snapshot; it is not a cross-version ledger ID, so keep the input file hash alongside exported indexes.
 
 S0 provides source lookup only. It does not classify investigation scope or register archaeological objects.
 
 ## Ledger shape
 
-`archaeology-ledger.v1` holds what the engine extracted and, separately, what it could not decide:
+`buildArchaeologyLedger` resolves to an `ArchaeologyLedgerResult`, which holds what the engine extracted and, separately, what it could not decide. `ledger` is the header: the processed document, extractor and prompt versions, the candidate snapshot, the applied report profile and place alias table, and `validationStatus`.
 
 | Part                                 | What it holds                                                                                                         |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
@@ -297,7 +297,7 @@ S0 provides source lookup only. It does not classify investigation scope or regi
 | `reviewItems`                        | what a person must decide: `segment`, `identity`, `parent`, `link`, `attribute`, `media` and `profile_decision` items |
 | `issues`                             | `{ code, severity, stage, … }` findings from assembly, media, attributes, links and validation                        |
 | `pending`                            | the parts that have not run yet, so a consumer shows them as pending rather than as empty findings                    |
-| `validationStatus`                   | `not_run` until `applyLedgerValidation` decides `passed`, `warnings` or `failed`                                      |
+| `ledger.validationStatus`            | `not_run` until `applyLedgerValidation` decides `passed`, `warnings` or `failed`                                      |
 
 `validateArchaeologyLedger` checks the assembled ledger against the processed document it came from — structure, hierarchy, sources and fidelity — and never changes it.
 
