@@ -239,6 +239,9 @@ overrides:
   sharp@<0.35.0: ^0.35.0
   nanoid@<3.3.18: ^3.3.18
 
+patchedDependencies:
+  docling-sdk@2.0.6: 50235fa8cc4a2402561ed26f7054ec101fcb839599903aa0c3ce85f64ef51566
+
 importers:
 
   .:
@@ -543,12 +546,15 @@ importers:
       ai:
         specifier: 'catalog:'
         version: 7.0.184(zod@4.6.7)
-      docling-sdk:
-        specifier: ^2.0.6
-        version: 2.0.6(typescript@6.0.3)
       es-toolkit:
         specifier: 'catalog:'
         version: 1.53.2
+      mitt:
+        specifier: ^3.0.1
+        version: 3.0.1
+      ofetch:
+        specifier: ^1.4.1
+        version: 1.5.1
       yauzl:
         specifier: 3.4.0
         version: 3.4.0
@@ -577,6 +583,9 @@ importers:
       '@vitest/expect':
         specifier: 'catalog:'
         version: 5.1.2
+      docling-sdk:
+        specifier: 2.0.6
+        version: 2.0.6(patch_hash=50235fa8cc4a2402561ed26f7054ec101fcb839599903aa0c3ce85f64ef51566)(typescript@6.0.3)
       tsdown:
         specifier: 'catalog:'
         version: 0.23.7(typescript@6.0.3)
@@ -6133,7 +6142,7 @@ snapshots:
 
   detect-node-es@1.1.0: {}
 
-  docling-sdk@2.0.6(typescript@6.0.3):
+  docling-sdk@2.0.6(patch_hash=50235fa8cc4a2402561ed26f7054ec101fcb839599903aa0c3ce85f64ef51566)(typescript@6.0.3):
     dependencies:
       mitt: 3.0.1
       ofetch: 1.5.1

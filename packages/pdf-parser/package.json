@@ -71,8 +71,9 @@
     "@heripo/logger": "workspace:*",
     "@heripo/model": "workspace:*",
     "ai": "catalog:",
-    "docling-sdk": "^2.0.6",
     "es-toolkit": "catalog:",
+    "mitt": "^3.0.1",
+    "ofetch": "^1.4.1",
     "yauzl": "3.4.0",
     "zod": "catalog:"
   },
@@ -84,6 +85,7 @@
     "@types/yauzl": "^3.4.0",
     "@vitest/coverage-v8": "catalog:",
     "@vitest/expect": "catalog:",
+    "docling-sdk": "2.0.6",
     "tsdown": "catalog:",
     "vitest": "catalog:"
   }

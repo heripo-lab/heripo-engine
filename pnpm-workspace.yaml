@@ -43,3 +43,6 @@ permissions:
     skills: true
   tsdown:
     skills: true
+
+patchedDependencies:
+  docling-sdk@2.0.6: patches/docling-sdk@2.0.6.patch
