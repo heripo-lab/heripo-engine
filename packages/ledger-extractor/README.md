@@ -59,7 +59,7 @@ Stages marked `[LLM]` call the caller's model; every other stage is deterministi
 | Scope completion         | `completeReportScope`                                                                                 | none                                                    | `report-scope-completion.v2`              | `scopeChapterIds`                                 |
 | Candidate discovery      | `prepareCandidateDiscovery`, `discoverCandidateUnit`                                                  | 1–2 per unit                                            | candidate pool                            | reviewed units (`prepareCandidateDiscoveryRetry`) |
 | Duplicate review         | `deduplicateCandidateBlocks`, `assembleCandidateDeduplication`                                        | 1 per unclear block                                     | `ledger-candidate-groups.v1`              | — (uncertain identities become review items)      |
-| Content attachment       | `prepareContentAttachment`, `attachContentThinUnit`                                                   | 2–4 per unit                                            | `ledger-content-attachments.v2`           | thin rules (`resolveContentAttachmentThinPolicy`) |
+| Content attachment       | `prepareContentAttachment`, `attachContentThinUnit`                                                   | 2–4 per unit; none for a unit code decides entirely     | `ledger-content-attachments.v2`           | thin rules (`resolveContentAttachmentThinPolicy`) |
 | Parents and place names  | `collectRelationSignals`, `resolveRelationParents`, `judgeRelationParentBatch`, `proposePlaceAliases` | 3 per batch, plus 2 runs for an optional alias proposal | `relation-parents.v2`, `place-aliases.v1` | a place alias table (`place-aliases.v1`)          |
 | Media, attributes, links | `applyLedgerMedia`, `applyLedgerAttributes`, `applyLedgerLinks`                                       | none                                                    | ledger sections                           | —                                                 |
 | Validation               | `validateArchaeologyLedger`, `applyLedgerValidation`                                                  | none                                                    | `ledger-validation.v1`                    | —                                                 |
@@ -78,7 +78,7 @@ flowchart LR
     MAJ -->|no| REV["review item for a person"]
 ```
 
-Content attachment uses exactly this rule. Parent judgment is stricter: three runs are sent and a parent is set only when all three agree; anything else becomes a `parent` review item.
+This is content attachment's default two-run path. A run that comes back degenerate is replaced rather than voted on, and a segment held for review on other grounds — an area under the default rules, or a whole-unit review — is not settled by the tie-break. Parent judgment is stricter: three runs are sent and a parent is set only when all three agree; anything else becomes a `parent` review item.
 
 Each stage is described in the [pipeline reference](https://github.com/heripo-lab/heripo-engine/blob/main/packages/ledger-extractor/docs/pipeline.md).
 
@@ -277,7 +277,7 @@ S0 provides source lookup only. It does not classify investigation scope or regi
 
 ## Ledger shape
 
-`buildArchaeologyLedger` resolves to an `ArchaeologyLedgerResult`, which holds what the engine extracted and, separately, what it could not decide. `ledger` is the header: the processed document, extractor and prompt versions, the candidate snapshot, the applied report profile and place alias table, and `validationStatus`.
+`buildArchaeologyLedger` resolves to a `BuildArchaeologyLedgerResult`: the ledger itself under `result`, plus the `validation` report, the `placeAliases` outcome and the `stages` each step produced. That `result` is an `ArchaeologyLedgerResult`, which holds what the engine extracted and, separately, what it could not decide. Its `ledger` is the header: the processed document, extractor and prompt versions, the candidate snapshot, the applied report profile and place alias table, and `validationStatus`.
 
 | Part                                 | What it holds                                                                                                         |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |

@@ -52,18 +52,18 @@ flowchart TB
 
 `[LLM]`이 붙은 단계는 호출자의 모델을 부르고, 나머지 단계는 결정론적이며 모델을 부르지 않습니다. `buildArchaeologyLedger`만 두 번 실행합니다. 1차 조립이 코드가 정하지 못한 부모 질문을 드러내고, 최종 조립이 그 판단 결과를 다시 받아들입니다.
 
-| 단계             | 진입 함수                                                                                             | 모델 호출                             | 결과                                      | 사람이 주입할 수 있는 것                             |
-| ---------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------- | ---------------------------------------------------- |
-| 자원 색인        | `buildDocumentResourceIndex`, `queryDocumentResources`                                                | 없음                                  | 출처 조회 색인                            | —                                                    |
-| 보고서 프로필    | `collectReportSignals`, `prepareReportProfile`, `routeReport`                                         | 분류 1회                              | `report-profile.v1`                       | 사람이 확정한 `ReportProfile`                        |
-| 범위 보완        | `completeReportScope`                                                                                 | 없음                                  | `report-scope-completion.v2`              | `scopeChapterIds`                                    |
-| 후보 탐색        | `prepareCandidateDiscovery`, `discoverCandidateUnit`                                                  | 묶음당 1~2회                          | 후보 풀                                   | 검토한 묶음(`prepareCandidateDiscoveryRetry`)        |
-| 중복 검토        | `deduplicateCandidateBlocks`, `assembleCandidateDeduplication`                                        | 불확실 블록당 1회                     | `ledger-candidate-groups.v1`              | — (불확실한 동일성은 검수 항목)                      |
-| 원문 배정        | `prepareContentAttachment`, `attachContentThinUnit`                                                   | 묶음당 2~4회                          | `ledger-content-attachments.v2`           | 얇은 배정 규칙(`resolveContentAttachmentThinPolicy`) |
-| 부모와 장소 이름 | `collectRelationSignals`, `resolveRelationParents`, `judgeRelationParentBatch`, `proposePlaceAliases` | 묶음당 3회, 약칭 제안을 쓰면 2회 추가 | `relation-parents.v2`, `place-aliases.v1` | 장소 약칭 표(`place-aliases.v1`)                     |
-| 매체·속성·관계   | `applyLedgerMedia`, `applyLedgerAttributes`, `applyLedgerLinks`                                       | 없음                                  | 원장의 각 부분                            | —                                                    |
-| 검증             | `validateArchaeologyLedger`, `applyLedgerValidation`                                                  | 없음                                  | `ledger-validation.v1`                    | —                                                    |
-| 조립             | `buildArchaeologyLedger`                                                                              | 없음                                  | `archaeology-ledger.v1`                   | 저장한 판단·약칭 표·탐색 범위                        |
+| 단계             | 진입 함수                                                                                             | 모델 호출                                   | 결과                                      | 사람이 주입할 수 있는 것                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------- | ---------------------------------------------------- |
+| 자원 색인        | `buildDocumentResourceIndex`, `queryDocumentResources`                                                | 없음                                        | 출처 조회 색인                            | —                                                    |
+| 보고서 프로필    | `collectReportSignals`, `prepareReportProfile`, `routeReport`                                         | 분류 1회                                    | `report-profile.v1`                       | 사람이 확정한 `ReportProfile`                        |
+| 범위 보완        | `completeReportScope`                                                                                 | 없음                                        | `report-scope-completion.v2`              | `scopeChapterIds`                                    |
+| 후보 탐색        | `prepareCandidateDiscovery`, `discoverCandidateUnit`                                                  | 묶음당 1~2회                                | 후보 풀                                   | 검토한 묶음(`prepareCandidateDiscoveryRetry`)        |
+| 중복 검토        | `deduplicateCandidateBlocks`, `assembleCandidateDeduplication`                                        | 불확실 블록당 1회                           | `ledger-candidate-groups.v1`              | — (불확실한 동일성은 검수 항목)                      |
+| 원문 배정        | `prepareContentAttachment`, `attachContentThinUnit`                                                   | 묶음당 2~4회, 코드가 전부 정하는 묶음은 0회 | `ledger-content-attachments.v2`           | 얇은 배정 규칙(`resolveContentAttachmentThinPolicy`) |
+| 부모와 장소 이름 | `collectRelationSignals`, `resolveRelationParents`, `judgeRelationParentBatch`, `proposePlaceAliases` | 묶음당 3회, 약칭 제안을 쓰면 2회 추가       | `relation-parents.v2`, `place-aliases.v1` | 장소 약칭 표(`place-aliases.v1`)                     |
+| 매체·속성·관계   | `applyLedgerMedia`, `applyLedgerAttributes`, `applyLedgerLinks`                                       | 없음                                        | 원장의 각 부분                            | —                                                    |
+| 검증             | `validateArchaeologyLedger`, `applyLedgerValidation`                                                  | 없음                                        | `ledger-validation.v1`                    | —                                                    |
+| 조립             | `buildArchaeologyLedger`                                                                              | 없음                                        | `archaeology-ledger.v1`                   | 저장한 판단·약칭 표·탐색 범위                        |
 
 모델 응답은 코드가 검사하되 고치지 않습니다. 한 단계가 여러 번 실행될 때는 실행 결과가 일치할 때만 결정을 받아들입니다.
 
@@ -78,7 +78,7 @@ flowchart LR
     MAJ -->|아니오| REV["사람이 볼 검수 항목"]
 ```
 
-원문 배정이 바로 이 규칙을 씁니다. 부모 판단은 더 엄격해서 세 번 실행한 결과가 모두 같을 때만 부모를 정하고, 그 밖에는 `parent` 검수 항목이 됩니다.
+원문 배정의 기본 2회 실행 경로가 이 규칙을 씁니다. 응답이 불완전한 실행은 다수결에 쓰지 않고 다른 실행으로 대체하며, 다른 사유로 검수에 간 구간(기본 규칙의 조사구역, 묶음 전체 검수)은 결선으로 정하지 않습니다. 부모 판단은 더 엄격해서 세 번 실행한 결과가 모두 같을 때만 부모를 정하고, 그 밖에는 `parent` 검수 항목이 됩니다.
 
 각 단계의 자세한 설명은 [파이프라인 레퍼런스](https://github.com/heripo-lab/heripo-engine/blob/main/packages/ledger-extractor/docs/pipeline.ko.md)에 있습니다.
 
@@ -277,7 +277,7 @@ S0는 출처 조회 단계입니다. 조사 범위 판정과 고고학 객체 �
 
 ## 원장의 구성
 
-`buildArchaeologyLedger`는 `ArchaeologyLedgerResult`를 돌려주며, 엔진이 추출한 것과 정하지 못해 남긴 것을 나누어 담습니다. `ledger`는 머리글로 전처리 문서·추출기·지시문 버전, 후보 스냅샷, 적용한 보고서 프로필과 장소 약칭 표, `validationStatus`를 담습니다.
+`buildArchaeologyLedger`는 `BuildArchaeologyLedgerResult`를 돌려줍니다. 원장 자체는 `result`에 있고, 그 밖에 `validation` 보고서와 `placeAliases` 적용 결과, 각 단계가 만든 `stages`가 함께 들어 있습니다. 그 `result`가 `ArchaeologyLedgerResult`로, 엔진이 추출한 것과 정하지 못해 남긴 것을 나누어 담습니다. 그 안의 `ledger`는 머리글로 전처리 문서·추출기·지시문 버전, 후보 스냅샷, 적용한 보고서 프로필과 장소 약칭 표, `validationStatus`를 담습니다.
 
 | 부분                                         | 담는 내용                                                                                   |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------- |
