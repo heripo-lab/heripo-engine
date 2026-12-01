@@ -38,24 +38,19 @@ Model calls happen in separate steps that each return their prompts, raw respons
 ```mermaid
 flowchart TB
     DOC["ProcessedDocument"] --> S0["S0 resource index<br/>buildDocumentResourceIndex"]
-    S0 --> PROF["Report profile<br/>prepareReportProfile"]
+    S0 --> PROF["[LLM] Report profile<br/>prepareReportProfile"]
     PROF --> SCOPE["Scope completion<br/>completeReportScope"]
-    SCOPE --> DISC["Candidate discovery<br/>discoverCandidateUnit"]
-    DISC --> DEDUP["Duplicate review<br/>deduplicateCandidateBlocks"]
+    SCOPE --> DISC["[LLM] Candidate discovery<br/>discoverCandidateUnit"]
+    DISC --> DEDUP["[LLM] Duplicate review<br/>deduplicateCandidateBlocks"]
     DEDUP --> PLAN["Attachment plan<br/>prepareContentAttachment"]
-    PLAN --> ATT["Thin content attachment<br/>attachContentThinUnit"]
+    PLAN --> ATT["[LLM] Thin content attachment<br/>attachContentThinUnit"]
     ATT --> B1["Build once<br/>buildArchaeologyLedger"]
-    B1 --> PAR["Parent judgment<br/>judgeRelationParentBatch"]
+    B1 --> PAR["[LLM] Parent judgment<br/>judgeRelationParentBatch"]
     PAR --> B2["Build again<br/>buildArchaeologyLedger"]
     B2 --> OUT["archaeology-ledger.v1"]
-
-    classDef llm fill:#fde68a,stroke:#b45309,color:#1f2937
-    classDef offline fill:#dbeafe,stroke:#1d4ed8,color:#1f2937
-    class PROF,DISC,DEDUP,ATT,PAR llm
-    class S0,SCOPE,PLAN,B1,B2 offline
 ```
 
-Amber stages call the caller's model; blue stages are deterministic and offline. Only `buildArchaeologyLedger` runs twice: the first build exposes the parent questions code could not decide, and the second build takes the judged answers back in.
+Stages marked `[LLM]` call the caller's model; every other stage is deterministic and offline. Only `buildArchaeologyLedger` runs twice: the first build exposes the parent questions code could not decide, and the second build takes the judged answers back in.
 
 | Stage                    | Entry points                                                                                          | Model calls                                             | Output                                    | A person can inject                               |
 | ------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------- |

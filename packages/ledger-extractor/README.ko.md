@@ -38,24 +38,19 @@
 ```mermaid
 flowchart TB
     DOC["ProcessedDocument"] --> S0["S0 자원 색인<br/>buildDocumentResourceIndex"]
-    S0 --> PROF["보고서 프로필<br/>prepareReportProfile"]
+    S0 --> PROF["[LLM] 보고서 프로필<br/>prepareReportProfile"]
     PROF --> SCOPE["범위 보완<br/>completeReportScope"]
-    SCOPE --> DISC["후보 탐색<br/>discoverCandidateUnit"]
-    DISC --> DEDUP["중복 검토<br/>deduplicateCandidateBlocks"]
+    SCOPE --> DISC["[LLM] 후보 탐색<br/>discoverCandidateUnit"]
+    DISC --> DEDUP["[LLM] 중복 검토<br/>deduplicateCandidateBlocks"]
     DEDUP --> PLAN["배정 계획<br/>prepareContentAttachment"]
-    PLAN --> ATT["얇은 원문 배정<br/>attachContentThinUnit"]
+    PLAN --> ATT["[LLM] 얇은 원문 배정<br/>attachContentThinUnit"]
     ATT --> B1["1차 조립<br/>buildArchaeologyLedger"]
-    B1 --> PAR["부모 판단<br/>judgeRelationParentBatch"]
+    B1 --> PAR["[LLM] 부모 판단<br/>judgeRelationParentBatch"]
     PAR --> B2["최종 조립<br/>buildArchaeologyLedger"]
     B2 --> OUT["archaeology-ledger.v1"]
-
-    classDef llm fill:#fde68a,stroke:#b45309,color:#1f2937
-    classDef offline fill:#dbeafe,stroke:#1d4ed8,color:#1f2937
-    class PROF,DISC,DEDUP,ATT,PAR llm
-    class S0,SCOPE,PLAN,B1,B2 offline
 ```
 
-노란 단계는 호출자의 모델을 부르고, 파란 단계는 결정론적이며 모델을 부르지 않습니다. `buildArchaeologyLedger`만 두 번 실행합니다. 1차 조립이 코드가 정하지 못한 부모 질문을 드러내고, 최종 조립이 그 판단 결과를 다시 받아들입니다.
+`[LLM]`이 붙은 단계는 호출자의 모델을 부르고, 나머지 단계는 결정론적이며 모델을 부르지 않습니다. `buildArchaeologyLedger`만 두 번 실행합니다. 1차 조립이 코드가 정하지 못한 부모 질문을 드러내고, 최종 조립이 그 판단 결과를 다시 받아들입니다.
 
 | 단계             | 진입 함수                                                                                             | 모델 호출                             | 결과                                      | 사람이 주입할 수 있는 것                             |
 | ---------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------- | ----------------------------------------- | ---------------------------------------------------- |
