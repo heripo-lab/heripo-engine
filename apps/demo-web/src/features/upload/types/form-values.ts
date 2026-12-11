@@ -22,7 +22,7 @@ export const DEFAULT_FORM_VALUES: ProcessingFormValues = {
   // Document type validation
   documentValidationModel: 'openai/gpt-6-luna',
   // PDF language detection for OCR language hints
-  languageDetectionModel: 'lmstudio/qwen/qwen4-35b-a3b',
+  languageDetectionModel: 'openai/gpt-6-luna',
   // Force image PDF pre-conversion
   forceImagePdf: false,
   // Mandatory post-Docling correction.
@@ -32,18 +32,18 @@ export const DEFAULT_FORM_VALUES: ProcessingFormValues = {
     reviewAssistanceEnabled: false,
     tableCorrectionEnabled: false,
     models: {
-      textCorrection: 'lmstudio/qwen/qwen4-35b-a3b',
+      textCorrection: 'openai/gpt-6-luna',
       textCorrectionFallback: 'google/gemini-3.1-flash-lite',
-      pageGate: 'lmstudio/qwen/qwen4-35b-a3b',
-      reviewAssistance: 'lmstudio/qwen/qwen4-35b-a3b',
+      pageGate: 'openai/gpt-6-luna',
+      reviewAssistance: 'openai/gpt-6-luna',
       tableCorrection: 'openai/gpt-6-luna',
       reviewAssistanceTasks: {
-        textOcrHanja: 'lmstudio/qwen/qwen4-35b-a3b',
-        textIntegrity: 'lmstudio/qwen/qwen4-35b-a3b',
-        textRoleFootnote: 'lmstudio/qwen/qwen4-35b-a3b',
+        textOcrHanja: 'openai/gpt-6-luna',
+        textIntegrity: 'openai/gpt-6-luna',
+        textRoleFootnote: 'openai/gpt-6-luna',
         tables: 'openai/gpt-6-luna',
-        picturesCaptions: 'lmstudio/qwen/qwen4-35b-a3b',
-        layoutBboxOrder: 'lmstudio/qwen/qwen4-35b-a3b',
+        picturesCaptions: 'openai/gpt-6-luna',
+        layoutBboxOrder: 'openai/gpt-6-luna',
       },
     },
     concurrency: {
@@ -62,7 +62,7 @@ export const DEFAULT_FORM_VALUES: ProcessingFormValues = {
   pageRangeParserModel: 'openai/gpt-6-luna',
   tocExtractorModel: 'openai/gpt-6-luna',
   visionTocExtractorModel: 'openai/gpt-6-luna',
-  captionParserModel: 'lmstudio/qwen/qwen4-35b-a3b',
+  captionParserModel: 'openai/gpt-6-luna',
   // Batch & Retry
   textCleanerBatchSize: 20,
   captionParserBatchSize: 0,
