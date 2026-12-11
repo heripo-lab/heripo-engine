@@ -272,4 +272,9 @@ export const LLM_MODELS: LLMModel[] = [
     label: 'Qwen 3.6 35B-A3B (MLX)',
     provider: 'LM Studio',
   },
+  {
+    id: 'lmstudio/qwen/qwen4-35b-a3b',
+    label: 'Qwen 4 35B-A3B',
+    provider: 'LM Studio',
+  },
 ];

@@ -22,7 +22,7 @@ export const DEFAULT_FORM_VALUES: ProcessingFormValues = {
   // Document type validation
   documentValidationModel: 'openai/gpt-6-luna',
   // PDF language detection for OCR language hints
-  languageDetectionModel: 'lmstudio/gemma-4-26b-a4b-it-mlx',
+  languageDetectionModel: 'lmstudio/qwen/qwen4-35b-a3b',
   // Force image PDF pre-conversion
   forceImagePdf: false,
   // Mandatory post-Docling correction.
@@ -32,18 +32,18 @@ export const DEFAULT_FORM_VALUES: ProcessingFormValues = {
     reviewAssistanceEnabled: false,
     tableCorrectionEnabled: false,
     models: {
-      textCorrection: 'lmstudio/gemma-4-26b-a4b-it-mlx',
+      textCorrection: 'lmstudio/qwen/qwen4-35b-a3b',
       textCorrectionFallback: 'google/gemini-3.1-flash-lite',
-      pageGate: 'lmstudio/gemma-4-26b-a4b-it-mlx',
-      reviewAssistance: 'lmstudio/gemma-4-26b-a4b-it-mlx',
+      pageGate: 'lmstudio/qwen/qwen4-35b-a3b',
+      reviewAssistance: 'lmstudio/qwen/qwen4-35b-a3b',
       tableCorrection: 'openai/gpt-6-luna',
       reviewAssistanceTasks: {
-        textOcrHanja: 'lmstudio/gemma-4-26b-a4b-it-mlx',
-        textIntegrity: 'lmstudio/gemma-4-26b-a4b-it-mlx',
-        textRoleFootnote: 'lmstudio/gemma-4-26b-a4b-it-mlx',
+        textOcrHanja: 'lmstudio/qwen/qwen4-35b-a3b',
+        textIntegrity: 'lmstudio/qwen/qwen4-35b-a3b',
+        textRoleFootnote: 'lmstudio/qwen/qwen4-35b-a3b',
         tables: 'openai/gpt-6-luna',
-        picturesCaptions: 'lmstudio/gemma-4-26b-a4b-it-mlx',
-        layoutBboxOrder: 'lmstudio/gemma-4-26b-a4b-it-mlx',
+        picturesCaptions: 'lmstudio/qwen/qwen4-35b-a3b',
+        layoutBboxOrder: 'lmstudio/qwen/qwen4-35b-a3b',
       },
     },
     concurrency: {
@@ -62,7 +62,7 @@ export const DEFAULT_FORM_VALUES: ProcessingFormValues = {
   pageRangeParserModel: 'openai/gpt-6-luna',
   tocExtractorModel: 'openai/gpt-6-luna',
   visionTocExtractorModel: 'openai/gpt-6-luna',
-  captionParserModel: 'lmstudio/gemma-4-26b-a4b-it-mlx',
+  captionParserModel: 'lmstudio/qwen/qwen4-35b-a3b',
   // Batch & Retry
   textCleanerBatchSize: 20,
   captionParserBatchSize: 0,
