@@ -504,6 +504,8 @@ Powered by heripo engine
 
 ### BibTeX 인용
 
+저장소 루트의 [`CITATION.cff`](./CITATION.cff)에 인용 메타데이터가 있으며, GitHub 저장소 페이지의 "Cite this repository" 메뉴에서 APA·BibTeX 형식으로 복사할 수 있습니다.
+
 학술 논문이나 연구 문서에서는 다음 BibTeX 항목을 사용하실 수 있습니다:
 
 ```bibtex

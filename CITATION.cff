@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software in research, please cite it using the metadata from this file."
+type: software
+title: "heripo engine: TypeScript Library for Extracting Structured Data from Archaeological Excavation Report PDFs"
+abstract: "heripo engine is a set of TypeScript libraries that parse archaeological excavation report PDFs with OCR and LLM-assisted correction and convert them into structured documents."
+authors:
+  - family-names: Kim
+    given-names: Hongyeon
+    affiliation: heripo lab
+  - family-names: Cho
+    given-names: Hayoung
+    affiliation: heripo lab
+  - family-names: Kim
+    given-names: Gaeun
+    affiliation: heripo lab
+repository-code: "https://github.com/heripo-lab/heripo-engine"
+url: "https://github.com/heripo-lab/heripo-engine"
+license: Apache-2.0
+keywords:
+  - archaeology
+  - excavation report
+  - pdf parsing
+  - ocr
+  - llm
+  - document processing
+  - cultural heritage
+  - digital humanities

@@ -508,6 +508,8 @@ Such attribution helps support the open-source project and gives credit to contr
 
 ### BibTeX Citation
 
+Citation metadata is provided in [`CITATION.cff`](./CITATION.cff) at the repository root, and GitHub's "Cite this repository" menu on the repository page offers it in APA and BibTeX formats.
+
 For academic papers or research documents, you may use the following BibTeX entry:
 
 ```bibtex
