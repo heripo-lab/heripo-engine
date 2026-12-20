@@ -145,19 +145,30 @@ const RECORD_PARAM = 'record';
 
 /**
  * The selected record from the URL, and opening one as a new history entry, so back and forward walk the
- * records opened from the list and from links between records. The native history API keeps it on the client
- * while Next.js updates `useSearchParams`.
+ * records opened from the list and from links between records. The record shown before any was opened (the
+ * first in the list) is written into the current entry first, so going back returns to it whatever the filters
+ * are by then. The native history API keeps it on the client while Next.js updates `useSearchParams`.
  */
 function useSelectedRecordId() {
   const selectedId = useSearchParams().get(RECORD_PARAM);
-  const select = (id: string) => {
+  const select = (id: string, shownId: string | undefined) => {
     const params = new URLSearchParams(window.location.search);
     if (params.get(RECORD_PARAM) === id) return;
+    if (!params.has(RECORD_PARAM) && shownId) {
+      params.set(RECORD_PARAM, shownId);
+      window.history.replaceState(null, '', `?${params.toString()}`);
+    }
     params.set(RECORD_PARAM, id);
     window.history.pushState(null, '', `?${params.toString()}`);
   };
   return [selectedId, select] as const;
 }
+
+/** Whether a record's name or number contains the search text. */
+const matchesSearch = (r: LedgerRecord, query: string) =>
+  !query ||
+  r.sourceName.includes(query) ||
+  !!r.sourceIdentifier?.includes(query);
 
 /** What a researcher has to check, in plain words; unknown reasons fall back to their code. */
 const REASON_LABEL: Record<SupportedLanguage, Record<string, string>> = {
@@ -608,9 +619,11 @@ export function LedgerResultView({ taskId }: { taskId: string }) {
   const [kind, setKind] = useState<string | null>(null);
   const [onlyReview, setOnlyReview] = useState(false);
   const [search, setSearch] = useState('');
-  const [selectedId, setSelectedId] = useSelectedRecordId();
+  const [selectedId, selectRecord] = useSelectedRecordId();
   const listRef = useRef<HTMLUListElement>(null);
   const detailRef = useRef<HTMLDivElement>(null);
+  /** The record the list should scroll to once it is rendered. */
+  const scrollTarget = useRef<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const view = data?.ledger ?? null;
 
@@ -643,26 +656,38 @@ export function LedgerResultView({ taskId }: { taskId: string }) {
     return { byId, itemsOf, counts, childrenOf, flagged, reportItems };
   }, [view]);
 
-  // a record opened from a link or by going back: bring it into the list's view and its detail to the top
+  // a record opened from a link or by going back: widen the filters that hide it from the list, and bring its
+  // detail to the top
   useEffect(() => {
-    if (!selectedId) return;
-    const item = listRef.current?.querySelector<HTMLElement>(
-      `[data-record-id="${CSS.escape(selectedId)}"]`,
-    );
-    const list = listRef.current;
-    if (item && list) {
-      // the list is the item's offset parent
-      const top = item.offsetTop;
-      if (
-        top < list.scrollTop ||
-        top + item.offsetHeight > list.scrollTop + list.clientHeight
-      )
-        list.scrollTop = top - list.clientHeight / 2;
-    }
+    const record = selectedId ? derived?.byId.get(selectedId) : undefined;
+    if (!record || !derived) return;
+    setKind((k) => (k && k !== record.recordKind ? record.recordKind : k));
+    setOnlyReview((only) => only && derived.flagged.has(record.id));
+    setSearch((q) => (matchesSearch(record, q.trim()) ? q : ''));
+    scrollTarget.current = record.id;
     const detail = detailRef.current;
     if (detail && detail.getBoundingClientRect().top < 0)
       detail.scrollIntoView({ block: 'start' });
-  }, [selectedId, view]);
+  }, [selectedId, derived]);
+
+  // then, once the list shows it, scroll the list to it
+  useEffect(() => {
+    const list = listRef.current;
+    const id = scrollTarget.current;
+    if (!list || !id) return;
+    const item = list.querySelector<HTMLElement>(
+      `[data-record-id="${CSS.escape(id)}"]`,
+    );
+    if (!item) return;
+    scrollTarget.current = null;
+    // the list is the item's offset parent
+    const top = item.offsetTop;
+    if (
+      top < list.scrollTop ||
+      top + item.offsetHeight > list.scrollTop + list.clientHeight
+    )
+      list.scrollTop = top - list.clientHeight / 2;
+  });
 
   if (isLoading)
     return <p className="text-muted-foreground text-sm">{t.loading}</p>;
@@ -693,12 +718,7 @@ export function LedgerResultView({ taskId }: { taskId: string }) {
   const shown = ledger.records
     .filter((r) => !kind || r.recordKind === kind)
     .filter((r) => !onlyReview || derived.flagged.has(r.id))
-    .filter(
-      (r) =>
-        !query ||
-        r.sourceName.includes(query) ||
-        r.sourceIdentifier?.includes(query),
-    )
+    .filter((r) => matchesSearch(r, query))
     .sort(
       (a, b) =>
         KIND_ORDER.indexOf(a.recordKind) - KIND_ORDER.indexOf(b.recordKind) ||
@@ -706,6 +726,7 @@ export function LedgerResultView({ taskId }: { taskId: string }) {
     );
   const selected =
     (selectedId && derived.byId.get(selectedId)) || shown[0] || null;
+  const setSelectedId = (id: string) => selectRecord(id, selected?.id);
 
   const download = () => {
     const url = URL.createObjectURL(
