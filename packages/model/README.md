@@ -469,7 +469,7 @@ Contributions are always welcome! Please see the [Contributing Guide](../../CONT
 
 For project-wide information not covered in this package, see the [root README](../../README.md):
 
-- **Citation and Attribution**: Academic citation (BibTeX) and attribution methods
+- **Citation and Attribution**: Academic citation (`CITATION.cff`) and attribution methods
 - **Contributing Guidelines**: Development guidelines, commit rules, PR procedures
 - **Community**: Issue tracker, discussions, security policy
 - **Roadmap**: Project development plans

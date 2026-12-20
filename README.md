@@ -506,21 +506,9 @@ Powered by heripo engine
 
 Such attribution helps support the open-source project and gives credit to contributors.
 
-### BibTeX Citation
+### Academic Citation
 
-Citation metadata is provided in [`CITATION.cff`](./CITATION.cff) at the repository root, and GitHub's "Cite this repository" menu on the repository page offers it in APA and BibTeX formats.
-
-For academic papers or research documents, you may use the following BibTeX entry:
-
-```bibtex
-@software{heripo_engine,
-  author = {Kim, Hongyeon and Cho, Hayoung and Kim, Gaeun},
-  title = {heripo engine: TypeScript Library for Extracting Structured Data from Archaeological Excavation Report PDFs},
-  year = {2026},
-  url = {https://github.com/heripo-lab/heripo-engine},
-  note = {Apache License 2.0}
-}
-```
+For academic papers or research documents, cite this project using the metadata in [`CITATION.cff`](./CITATION.cff) at the repository root. The "Cite this repository" menu in the About sidebar of the GitHub repository page provides it in APA and BibTeX formats.
 
 ## Sponsor
 

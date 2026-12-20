@@ -128,7 +128,7 @@ heripo lab의 오픈소스 연구를 후원하려면 다음 경로를 이용할 
 
 패키지에 포함되지 않은 프로젝트 전반의 정보는 [루트 README](../../README.ko.md)를 참고하세요:
 
-- **Citation 및 Attribution**: 학술 인용(BibTeX)과 표기 방법
+- **Citation 및 Attribution**: 학술 인용(`CITATION.cff`)과 표기 방법
 - **기여 가이드라인**: 개발 가이드라인, 커밋 규칙, PR 절차
 - **커뮤니티**: 이슈 트래커, 토론, 보안 정책
 - **로드맵**: 프로젝트 개발 계획

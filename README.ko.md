@@ -502,21 +502,9 @@ Powered by heripo engine
 
 이러한 표기는 오픈소스 프로젝트를 지원하고 기여자들에게 공로를 인정하는 데 도움이 됩니다.
 
-### BibTeX 인용
+### 학술 인용
 
-저장소 루트의 [`CITATION.cff`](./CITATION.cff)에 인용 메타데이터가 있으며, GitHub 저장소 페이지의 "Cite this repository" 메뉴에서 APA·BibTeX 형식으로 복사할 수 있습니다.
-
-학술 논문이나 연구 문서에서는 다음 BibTeX 항목을 사용하실 수 있습니다:
-
-```bibtex
-@software{heripo_engine,
-  author = {Kim, Hongyeon and Cho, Hayoung and Kim, Gaeun},
-  title = {heripo engine: TypeScript Library for Extracting Structured Data from Archaeological Excavation Report PDFs},
-  year = {2026},
-  url = {https://github.com/heripo-lab/heripo-engine},
-  note = {Apache License 2.0}
-}
-```
+학술 논문이나 연구 문서에서는 저장소 루트의 [`CITATION.cff`](./CITATION.cff)에 있는 메타데이터로 이 프로젝트를 인용해 주세요. GitHub 저장소 페이지 About 사이드바의 "Cite this repository" 메뉴에서 APA·BibTeX 형식으로 복사할 수 있습니다.
 
 ## 후원
 
