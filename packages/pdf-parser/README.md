@@ -204,11 +204,11 @@ try {
 // Option A: Use local server with port
 const pdfParser = new PDFParser({
   logger,
-  port: 5001,                      // Set the local port explicitly
-  timeout: 10000000,                // Timeout (milliseconds)
-  venvPath: '/custom/path/.venv',   // Custom venv path (default: CWD/.venv)
-  killExistingProcess: true,        // Kill existing process on port (default: false)
-  enableImagePdfFallback: true,     // Enable image PDF fallback (default: false)
+  port: 5001, // Set the local port explicitly
+  timeout: 10000000, // Timeout (milliseconds)
+  venvPath: '/custom/path/.venv', // Custom venv path (default: CWD/.venv)
+  killExistingProcess: true, // Kill existing process on port (default: false)
+  enableImagePdfFallback: true, // Enable image PDF fallback (default: false)
 });
 
 // Option B: Use external docling-serve
@@ -789,7 +789,7 @@ brew install poppler
 ```typescript
 // Use a different port
 const pdfParser = new PDFParser({
-  port: 5002,  // Specify different port
+  port: 5002, // Specify different port
   logger,
 });
 
