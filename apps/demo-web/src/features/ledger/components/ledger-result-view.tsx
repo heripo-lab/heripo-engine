@@ -7,7 +7,8 @@ import type {
 } from '@heripo/ledger-extractor';
 
 import { Download, FileText, TriangleAlert } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { SupportedLanguage } from '~/lib/hooks/use-browser-language';
 import { useBrowserLanguage } from '~/lib/hooks/use-browser-language';
@@ -138,6 +139,25 @@ const KIND_ORDER = Object.keys(KIND_LABEL.ko);
 const RECORD_ITEM_LIMIT = 10;
 /** Thumbnails shown before the rest of a record's drawings and photos are opened. */
 const MEDIA_PREVIEW = 6;
+
+/** The query parameter that names the selected record, so each record opened is a browser history entry. */
+const RECORD_PARAM = 'record';
+
+/**
+ * The selected record from the URL, and opening one as a new history entry, so back and forward walk the
+ * records opened from the list and from links between records. The native history API keeps it on the client
+ * while Next.js updates `useSearchParams`.
+ */
+function useSelectedRecordId() {
+  const selectedId = useSearchParams().get(RECORD_PARAM);
+  const select = (id: string) => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get(RECORD_PARAM) === id) return;
+    params.set(RECORD_PARAM, id);
+    window.history.pushState(null, '', `?${params.toString()}`);
+  };
+  return [selectedId, select] as const;
+}
 
 /** What a researcher has to check, in plain words; unknown reasons fall back to their code. */
 const REASON_LABEL: Record<SupportedLanguage, Record<string, string>> = {
@@ -588,7 +608,9 @@ export function LedgerResultView({ taskId }: { taskId: string }) {
   const [kind, setKind] = useState<string | null>(null);
   const [onlyReview, setOnlyReview] = useState(false);
   const [search, setSearch] = useState('');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useSelectedRecordId();
+  const listRef = useRef<HTMLUListElement>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const view = data?.ledger ?? null;
 
@@ -620,6 +642,27 @@ export function LedgerResultView({ taskId }: { taskId: string }) {
     const reportItems = view.ledger.reviewItems.filter(wide);
     return { byId, itemsOf, counts, childrenOf, flagged, reportItems };
   }, [view]);
+
+  // a record opened from a link or by going back: bring it into the list's view and its detail to the top
+  useEffect(() => {
+    if (!selectedId) return;
+    const item = listRef.current?.querySelector<HTMLElement>(
+      `[data-record-id="${CSS.escape(selectedId)}"]`,
+    );
+    const list = listRef.current;
+    if (item && list) {
+      // the list is the item's offset parent
+      const top = item.offsetTop;
+      if (
+        top < list.scrollTop ||
+        top + item.offsetHeight > list.scrollTop + list.clientHeight
+      )
+        list.scrollTop = top - list.clientHeight / 2;
+    }
+    const detail = detailRef.current;
+    if (detail && detail.getBoundingClientRect().top < 0)
+      detail.scrollIntoView({ block: 'start' });
+  }, [selectedId, view]);
 
   if (isLoading)
     return <p className="text-muted-foreground text-sm">{t.loading}</p>;
@@ -739,12 +782,15 @@ export function LedgerResultView({ taskId }: { taskId: string }) {
                 {t.onlyReview}
               </label>
             </div>
-            <ul className="max-h-[70vh] divide-y overflow-y-auto rounded border text-sm">
+            <ul
+              ref={listRef}
+              className="relative max-h-[70vh] divide-y overflow-y-auto rounded border text-sm"
+            >
               {shown.length === 0 && (
                 <li className="text-muted-foreground p-3">{t.noMatch}</li>
               )}
               {shown.map((r) => (
-                <li key={r.id}>
+                <li key={r.id} data-record-id={r.id}>
                   <button
                     type="button"
                     onClick={() => setSelectedId(r.id)}
@@ -767,7 +813,7 @@ export function LedgerResultView({ taskId }: { taskId: string }) {
               ))}
             </ul>
           </div>
-          <div className="rounded border p-4">
+          <div ref={detailRef} className="scroll-mt-4 rounded border p-4">
             {selected && (
               <RecordDetail
                 key={selected.id}
