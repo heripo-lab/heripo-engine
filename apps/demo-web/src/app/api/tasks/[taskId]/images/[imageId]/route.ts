@@ -5,7 +5,10 @@ import { existsSync, readFileSync } from 'fs';
 import { NextResponse } from 'next/server';
 import { dirname, extname, resolve } from 'path';
 
+import type { Task } from '~/lib/db/repositories/task-repository';
 import { getTaskByIdForSession } from '~/lib/db/repositories/task-repository';
+import { readLedgerTaskOptions } from '~/lib/ledger/ledger-task-options';
+import { paths } from '~/lib/paths';
 import { getOrCreateSessionId } from '~/lib/session';
 import {
   createValidationErrorResponse,
@@ -25,6 +28,34 @@ const MIME_TYPES: Record<string, string> = {
   '.tif': 'image/tiff',
 };
 
+/**
+ * The task whose processed result holds the images: the task itself, or for a ledger task the PDF processing
+ * task it was made from, when this session can still read it. That is the task the ledger was made from, or
+ * for an uploaded document the task its `reportId` names, since the demo gives a processed document its PDF
+ * task's ID; a document from elsewhere has none, and its images are only what its paths say.
+ */
+function imageOwnerTask(task: Task, sessionId: string): Task | null {
+  if (task.kind !== 'ledger') return task;
+  const sourceTaskId =
+    readLedgerTaskOptions(task.id)?.sourceTaskId ?? uploadedReportId(task.id);
+  const source = sourceTaskId
+    ? getTaskByIdForSession(sourceTaskId, sessionId)
+    : null;
+  return source?.kind === 'raw-data' ? source : null;
+}
+
+/** The `reportId` of a ledger task's input document, when it is a task ID. */
+function uploadedReportId(taskId: string): string | undefined {
+  const file = paths.task(taskId).inputJson;
+  if (!existsSync(file)) return undefined;
+  const { reportId } = JSON.parse(readFileSync(file, 'utf8')) as {
+    reportId?: unknown;
+  };
+  return typeof reportId === 'string' && reportId.startsWith('task_')
+    ? reportId
+    : undefined;
+}
+
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ taskId: string; imageId: string }> },
@@ -39,10 +70,18 @@ export async function GET(
     }
 
     const { taskId, imageId } = validation.data;
-    const task = getTaskByIdForSession(taskId, sessionId);
+    const requested = getTaskByIdForSession(taskId, sessionId);
 
-    if (!task) {
+    if (!requested) {
       return NextResponse.json({ error: 'Task not found' }, { status: 404 });
+    }
+
+    const task = imageOwnerTask(requested, sessionId);
+    if (!task) {
+      return NextResponse.json(
+        { error: 'This ledger has no source task with images' },
+        { status: 404 },
+      );
     }
 
     if (task.status !== 'completed') {
