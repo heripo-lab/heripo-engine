@@ -217,6 +217,16 @@ export function saveParentJudgments(
 }
 
 /**
+ * Where the browser loads an image: a web URL as it is; a file path, which only the server can read, through
+ * the task image route, which serves a ledger made from a PDF result from that result's images.
+ */
+function imageUrl(taskId: string, imageId: string, path: string) {
+  return /^https?:\/\//i.test(path)
+    ? path
+    : `/api/tasks/${taskId}/images/${encodeURIComponent(imageId)}`;
+}
+
+/**
  * Build the archaeology ledger from the task's latest attachment plan and its saved thin result in one engine
  * call, with the task's saved place alias table (applied only when it still validates) and, when saved beside
  * the plan, the parent judgment runs; other parent questions stay as review items. Deterministic and offline;
@@ -258,7 +268,7 @@ export async function getArchaeologyLedger(
       .map((im) => [
         im.id,
         {
-          url: im.path,
+          url: imageUrl(taskId, im.id, im.path),
           pdfPageNo: im.pdfPageNo,
           ...(im.caption ? { caption: im.caption.fullText } : {}),
         },
