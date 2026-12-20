@@ -4,19 +4,19 @@ packages:
   - 'tools/*'
 
 catalog:
-  '@ai-sdk/anthropic': ^4.0.111
-  '@ai-sdk/google': ^4.0.128
-  '@ai-sdk/openai': ^4.0.125
-  '@ai-sdk/openai-compatible': ^3.0.96
-  '@ai-sdk/togetherai': ^3.0.98
-  '@anthropic-ai/sdk': ^1.14.0
-  '@oxc-node/core': ^1.0.3
+  '@ai-sdk/anthropic': ^4.0.125
+  '@ai-sdk/google': ^4.0.146
+  '@ai-sdk/openai': ^4.0.141
+  '@ai-sdk/openai-compatible': ^3.0.109
+  '@ai-sdk/togetherai': ^3.0.112
+  '@anthropic-ai/sdk': ^1.23.0
+  '@oxc-node/core': ^1.0.4
   '@vitest/coverage-v8': ^5.1.2
   '@vitest/expect': ^5.1.2
-  'ai': ^7.0.184
-  'ai-sdk-ollama': ^4.6.3
-  'es-toolkit': ^1.53.2
-  'tsdown': 0.23.7
+  'ai': ^7.1.15
+  'ai-sdk-ollama': ^4.7.1
+  'es-toolkit': ^1.54.0
+  'tsdown': 0.23.11
   'vitest': ^5.1.2
   'zod': ^4.6.7
 

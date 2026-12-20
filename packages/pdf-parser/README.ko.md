@@ -205,10 +205,10 @@ try {
 const pdfParser = new PDFParser({
   logger,
   port: 5001, // Local port must be specified explicitly
-  timeout: 10000000,                // 타임아웃 (밀리초)
-  venvPath: '/custom/path/.venv',   // 커스텀 venv 경로 (기본값: CWD/.venv)
-  killExistingProcess: true,        // 포트의 기존 프로세스 종료 (기본값: false)
-  enableImagePdfFallback: true,     // 이미지 PDF 폴백 활성화 (기본값: false)
+  timeout: 10000000, // 타임아웃 (밀리초)
+  venvPath: '/custom/path/.venv', // 커스텀 venv 경로 (기본값: CWD/.venv)
+  killExistingProcess: true, // 포트의 기존 프로세스 종료 (기본값: false)
+  enableImagePdfFallback: true, // 이미지 PDF 폴백 활성화 (기본값: false)
 });
 
 // 옵션 B: 외부 docling-serve 사용
@@ -788,7 +788,7 @@ brew install poppler
 ```typescript
 // 다른 포트 사용
 const pdfParser = new PDFParser({
-  port: 5002,  // 다른 포트 지정
+  port: 5002, // 다른 포트 지정
   logger,
 });
 
