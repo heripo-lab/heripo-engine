@@ -16,8 +16,11 @@ export default defineConfig({
   // broke the demo-web build.
   //
   // The patch is keyed to the exact version, so bumping docling-sdk means
-  // re-creating it. Once upstream loads archiver lazily, drop the patch, this
-  // `alwaysBundle` entry and the devDependencies move.
+  // re-creating it. The `docling-sdk@2.0.6>archiver` override in
+  // `pnpm-workspace.yaml` relies on that stub to skip installing archiver in
+  // this workspace, so update both together. Once upstream loads archiver
+  // lazily, drop the patch, the override, this `alwaysBundle` entry and the
+  // devDependencies move.
   //
   // `ws` stays external: docling-sdk loads it with a dynamic import and
   // already reports a clear error when it is absent, and bundling it would
